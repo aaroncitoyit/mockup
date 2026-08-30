@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi cotización — Tinta Viva</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .wrap{ max-width:760px; margin:0 auto; padding:56px 48px 100px; }
+  @media (max-width:640px){ .wrap{ padding:32px 24px 80px; } }
+
+  .wrap h1{ font-size:clamp(24px,3vw,32px); margin-bottom:6px; }
+  .wrap .sub{ font-size:14px; color:var(--steel); margin-bottom:36px; }
+
+  .item{
+    display:flex; gap:16px; align-items:center;
+    padding:16px 0; border-bottom:1px solid rgba(246,243,236,.08);
+  }
+  .item .thumb{
+    width:64px; height:64px; border-radius:12px; background:var(--ink-2);
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+  }
+  .item .info{ flex:1; }
+  .item .info h3{ font-size:15px; margin-bottom:4px; }
+  .item .info p{ font-size:12px; color:var(--steel); }
+  .item .qty-row{ display:flex; align-items:center; gap:10px; }
+  .item .qty-btn{
+    width:26px; height:26px; border-radius:50%; border:1px solid rgba(246,243,236,.18);
+    background:transparent; color:var(--paper); cursor:pointer; font-size:13px;
+  }
+  .item .remove{
+    font-size:12px; color:var(--steel); cursor:pointer; margin-left:14px;
+    text-decoration:underline; text-underline-offset:2px;
+  }
+  .item .remove:hover{ color:var(--paper); }
+
+  .empty{
+    text-align:center; padding:60px 0; color:var(--steel);
+  }
+  .empty p{ margin-bottom:18px; font-size:14px; }
+
+  .section-title{
+    font-size:14px; font-weight:500; margin:40px 0 16px;
+  }
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .form-grid .full{ grid-column:1 / -1; }
+  @media (max-width:520px){ .form-grid{ grid-template-columns:1fr; } }
+  input[type="text"], input[type="email"], input[type="tel"]{
+    width:100%; background:var(--ink-2); border:1px solid rgba(246,243,236,.12);
+    border-radius:10px; padding:12px 14px; color:var(--paper);
+    font-family:'Inter',sans-serif; font-size:13px;
+  }
+  input:focus{ outline:none; border-color:rgba(246,243,236,.4); }
+  label.field-label{ display:block; font-size:12px; color:var(--steel); margin-bottom:6px; }
+  .error{ font-size:12px; color:var(--magenta); margin-top:6px; display:none; }
+  .error.show{ display:block; }
+
+  .submit-row{ margin-top:26px; }
+
+  .confirm{
+    text-align:center; padding:60px 0; display:none;
+  }
+  .confirm.show{ display:block; }
+  .confirm .ring{
+    width:56px; height:56px; border-radius:50%; border:1px solid var(--paper);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 20px;
+    font-size:22px;
+  }
+  .confirm h2{ font-size:22px; margin-bottom:10px; }
+  .confirm p{ font-size:14px; color:var(--steel); max-width:38ch; margin:0 auto 6px; }
+  .confirm .ref{
+    font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--paper);
+    margin-top:18px; padding:8px 16px; border:1px solid rgba(246,243,236,.16);
+    border-radius:100px; display:inline-block;
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="index.html" class="wordmark">TINTA VIVA</a>
+  <div class="links">
+    <a href="index.html">Categorías</a>
+    <a href="cotizacion.html" class="quote-pill">
+      <span>Mi cotización</span><span class="count" id="navCount">0</span>
+    </a>
+  </div>
+</nav>
+
+<div class="wrap" id="reviewView">
+  <h1>Mi cotización</h1>
+  <p class="sub">Revisa tus productos. No mostramos un precio final aquí — te lo confirmamos por WhatsApp o email según lo que armes.</p>
+
+  <div id="itemsList"></div>
+  <div class="empty" id="emptyState" style="display:none;">
+    <p>Aún no agregaste productos a tu cotización.</p>
+    <a href="index.html" class="btn primary">Ver categorías</a>
+  </div>
+
+  <div id="contactBlock">
+    <p class="section-title">Tus datos de contacto</p>
+    <div class="form-grid">
+      <div class="full">
+        <label class="field-label">Nombre completo</label>
+        <input type="text" id="fName">
+        <p class="error" id="errName">Ingresa tu nombre.</p>
+      </div>
+      <div>
+        <label class="field-label">WhatsApp / teléfono</label>
+        <input type="tel" id="fPhone">
+        <p class="error" id="errPhone">Ingresa un teléfono de contacto.</p>
+      </div>
+      <div>
+        <label class="field-label">Email</label>
+        <input type="email" id="fEmail">
+        <p class="error" id="errEmail">Ingresa un email válido.</p>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn primary" id="submitBtn">Enviar cotización</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap confirm" id="confirmView">
+  <div class="ring">✓</div>
+  <h2>Recibimos tu cotización</h2>
+  <p>Te contactamos en menos de 24 horas hábiles con el precio y tiempo de entrega.</p>
+  <div class="ref" id="refNumber">REF-000000</div>
+  <div style="margin-top:28px;">
+    <a href="index.html" class="btn">Seguir explorando</a>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <span>Tinta Viva · sublimación textil y objetos personalizados</span>
+  <span>Lima, Perú</span>
+</footer>
+
+<script>
+  const mockItems = [
+    { id:1, name:'Taza sublimada 11oz', meta:'11oz · Blanco', qty:2 },
+    { id:2, name:'Gorra sublimada', meta:'Talla única · Negro', qty:1 },
+  ];
+
+  function getCount(){ return parseInt(localStorage.getItem('tv_quote_count') || '0', 10); }
+  function setCount(n){
+    localStorage.setItem('tv_quote_count', n);
+    document.getElementById('navCount').textContent = n;
+  }
+
+  const itemsList = document.getElementById('itemsList');
+  const emptyState = document.getElementById('emptyState');
+  const contactBlock = document.getElementById('contactBlock');
+
+  let items = getCount() > 0 ? mockItems.slice(0, Math.min(mockItems.length, Math.max(1, getCount()))) : [];
+
+  function render(){
+    itemsList.innerHTML = '';
+    if(items.length === 0){
+      emptyState.style.display = 'block';
+      contactBlock.style.display = 'none';
+      return;
+    }
+    emptyState.style.display = 'none';
+    contactBlock.style.display = 'block';
+
+    items.forEach(item=>{
+      const row = document.createElement('div');
+      row.className = 'item';
+      row.innerHTML = `
+        <div class="thumb">
+          <svg width="30" height="32" viewBox="0 0 120 130">
+            <defs>
+              <linearGradient id="g${item.id}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#17C3D6"/>
+                <stop offset="55%" stop-color="#FF2E78"/>
+                <stop offset="100%" stop-color="#FFC53D"/>
+              </linearGradient>
+            </defs>
+            <rect x="18" y="24" width="66" height="82" rx="8" fill="#F6F3EC"/>
+            <rect x="18" y="24" width="66" height="34" rx="8" fill="url(#g${item.id})"/>
+          </svg>
+        </div>
+        <div class="info">
+          <h3>${item.name}</h3>
+          <p>${item.meta}</p>
+        </div>
+        <div class="qty-row">
+          <button class="qty-btn" data-action="minus" data-id="${item.id}">−</button>
+          <span>${item.qty}</span>
+          <button class="qty-btn" data-action="plus" data-id="${item.id}">+</button>
+          <span class="remove" data-action="remove" data-id="${item.id}">Quitar</span>
+        </div>
+      `;
+      itemsList.appendChild(row);
+    });
+
+    itemsList.querySelectorAll('[data-action]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id = parseInt(btn.dataset.id, 10);
+        const action = btn.dataset.action;
+        const target = items.find(i=>i.id === id);
+        if(action === 'plus') target.qty += 1;
+        if(action === 'minus') target.qty = Math.max(1, target.qty - 1);
+        if(action === 'remove') items = items.filter(i=>i.id !== id);
+        setCount(items.reduce((sum,i)=>sum + i.qty, 0));
+        render();
+      });
+    });
+  }
+
+  render();
+  setCount(getCount());
+
+  function validate(){
+    let ok = true;
+    const name = document.getElementById('fName').value.trim();
+    const phone = document.getElementById('fPhone').value.trim();
+    const email = document.getElementById('fEmail').value.trim();
+
+    document.getElementById('errName').classList.toggle('show', name.length === 0);
+    if(name.length === 0) ok = false;
+
+    document.getElementById('errPhone').classList.toggle('show', phone.length < 6);
+    if(phone.length < 6) ok = false;
+
+    const emailOk = /\S+@\S+\.\S+/.test(email);
+    document.getElementById('errEmail').classList.toggle('show', !emailOk);
+    if(!emailOk) ok = false;
+
+    return ok;
+  }
+
+  ['fName','fPhone','fEmail'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', ()=>{
+      const errId = 'err' + id.slice(1);
+      document.getElementById(errId).classList.remove('show');
+    });
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', ()=>{
+    if(items.length === 0) return;
+    if(!validate()) return;
+
+    document.getElementById('reviewView').style.display = 'none';
+    document.getElementById('confirmView').classList.add('show');
+    document.getElementById('refNumber').textContent =
+      'REF-' + Math.floor(100000 + Math.random()*900000);
+
+    setCount(0);
+    items = [];
+  });
+</script>
+
+</body>
+</html>

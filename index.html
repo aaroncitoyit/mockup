@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tinta Viva — Prototipo de hero</title>
+<style>
+  :root{
+    --ink:#121316;
+    --ink-2:#1b1c20;
+    --paper:#F6F3EC;
+    --cyan:#17C3D6;
+    --magenta:#FF2E78;
+    --yellow:#FFC53D;
+    --steel:#8A8F98;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  a{ text-decoration:none; color:inherit; }
+  html,body{background:var(--ink); overflow-x:clip;}
+  body{
+    font-family:'Inter', -apple-system, sans-serif;
+    color:var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+  @font-face{ font-family:'SG'; src:local('Space Grotesk'); }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    width:100%;
+    height:100vh;
+    min-height:640px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(23,195,214,0.10), transparent 40%),
+      radial-gradient(circle at 80% 75%, rgba(255,46,120,0.10), transparent 42%),
+      radial-gradient(circle at 55% 50%, rgba(255,197,61,0.06), transparent 55%),
+      var(--ink);
+  }
+
+  .noise{
+    position:absolute; inset:0; pointer-events:none; opacity:.035; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ink blob that follows the cursor */
+  .ink-blob{
+    position:absolute; width:520px; height:520px; border-radius:50%;
+    left:0; top:0; pointer-events:none; z-index:1;
+    background:conic-gradient(from 90deg, var(--cyan), var(--magenta), var(--yellow), var(--cyan));
+    filter:blur(90px); opacity:.16;
+    transform:translate3d(-50%,-50%,0);
+    transition:opacity .4s ease;
+  }
+
+  nav{
+    position:relative; z-index:5; width:100%;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:28px 48px;
+    font-size:13px; letter-spacing:.06em; color:var(--steel);
+  }
+  nav .tag{ font-family:'JetBrains Mono', monospace; font-size:11px; }
+  nav .tag span{ color:var(--yellow); }
+  .quote-pill{
+    display:flex; align-items:center; gap:8px;
+    padding:9px 16px; border-radius:100px;
+    border:1px solid rgba(246,243,236,.18);
+    font-size:13px; font-weight:500; color:var(--paper);
+    text-decoration:none;
+    transition:border-color .2s ease;
+  }
+  .quote-pill:hover{ border-color:rgba(246,243,236,.5); }
+  .quote-pill .count{
+    width:18px; height:18px; border-radius:50%;
+    background:var(--paper); color:var(--ink);
+    font-family:'JetBrains Mono', monospace; font-size:10px;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .brand-wrap{
+    position:relative; z-index:5;
+    display:flex; flex-direction:column; align-items:center;
+    margin-top:9vh;
+    text-align:center;
+  }
+  .brand{
+    font-family:'Space Grotesk','SG',sans-serif;
+    font-weight:700;
+    font-size:clamp(48px, 9vw, 128px);
+    letter-spacing:-0.02em;
+    line-height:.95;
+    background:linear-gradient(100deg, var(--cyan) 0%, var(--paper) 25%, var(--magenta) 55%, var(--yellow) 80%);
+    background-size:220% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:bleed 9s ease-in-out infinite;
+  }
+  @keyframes bleed{
+    0%,100%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+  }
+  .tagline{
+    margin-top:18px;
+    font-size:15px;
+    color:var(--steel);
+    letter-spacing:.03em;
+  }
+  .tagline b{ color:var(--paper); font-weight:500; }
+
+  .cta-row{
+    margin-top:34px; display:flex; gap:14px; z-index:5; position:relative;
+  }
+  .btn{
+    font-family:'Inter',sans-serif; font-size:14px; font-weight:500;
+    padding:13px 26px; border-radius:100px; cursor:pointer;
+    border:1px solid rgba(246,243,236,.18);
+    background:transparent; color:var(--paper);
+    transition:border-color .25s ease, transform .15s ease;
+  }
+  .btn:hover{ border-color:rgba(246,243,236,.5); transform:translateY(-1px); }
+  .btn.primary{
+    background:var(--paper); color:var(--ink); border:none; font-weight:600;
+  }
+
+  /* floating products */
+  .float-layer{ position:absolute; z-index:3; will-change:transform; }
+  .float-card{
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    animation:idle 6s ease-in-out infinite;
+  }
+  .float-card svg{ display:block; filter:drop-shadow(0 18px 30px rgba(0,0,0,.45)); }
+  .spec{
+    font-family:'JetBrains Mono', monospace; font-size:10px;
+    color:var(--steel); letter-spacing:.04em; opacity:.85;
+  }
+  @keyframes idle{
+    0%,100%{ transform:translateY(0px) rotate(var(--rot,0deg)); }
+    50%{ transform:translateY(-14px) rotate(var(--rot,0deg)); }
+  }
+
+  .p-mug{ top:16%; left:9%; --rot:-6deg; animation-delay:.2s; }
+  .p-shirt{ bottom:6%; left:16%; --rot:4deg; animation-delay:1.1s; }
+  .p-cap{ top:24%; right:10%; --rot:8deg; animation-delay:.6s; }
+  .p-phone{ bottom:12%; right:13%; --rot:-5deg; animation-delay:1.6s; }
+
+  .scroll-cue{
+    position:absolute; bottom:34px; left:50%; transform:translateX(-50%);
+    z-index:5; display:flex; flex-direction:column; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:.1em;
+    color:var(--steel); text-transform:uppercase;
+  }
+  .scroll-cue .line{
+    width:1px; height:34px; background:linear-gradient(var(--steel), transparent);
+    animation:scrolldown 1.8s ease-in-out infinite;
+  }
+  @keyframes scrolldown{
+    0%{ opacity:0; transform:scaleY(0.4); transform-origin:top; }
+    50%{ opacity:1; transform:scaleY(1); transform-origin:top; }
+    100%{ opacity:0; transform:scaleY(0.4); transform-origin:bottom; }
+  }
+
+  /* ---------- CATEGORY SHOWCASE (pin + horizontal scroll) ---------- */
+  .catalog-pin{
+    position:relative; height:400vh; background:var(--ink-2);
+  }
+  .catalog-track{
+    position:sticky; top:0; height:100vh;
+    display:flex; align-items:center; overflow:hidden;
+  }
+  .catalog-index{
+    position:absolute; top:36px; left:50%; transform:translateX(-50%);
+    z-index:5; display:flex; gap:8px; align-items:center;
+  }
+  .catalog-index .dot{
+    width:6px; height:6px; border-radius:50%; background:rgba(246,243,236,.2);
+    cursor:pointer; transition:background .2s ease, transform .2s ease;
+  }
+  .catalog-index .dot.active{ background:var(--paper); transform:scale(1.4); }
+  .catalog-heading{
+    position:absolute; top:90px; left:48px; z-index:5;
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.08em;
+    color:var(--steel); text-transform:uppercase;
+  }
+  .catalog-heading b{ color:var(--paper); font-weight:500; }
+  .catalog-rail{
+    display:flex; gap:28px; padding:0 48px; will-change:transform;
+  }
+  .cat-card{
+    flex:0 0 auto; width:260px; height:340px; border-radius:20px;
+    padding:22px; display:flex; flex-direction:column; justify-content:flex-end;
+    position:relative; overflow:hidden;
+    border:1px solid rgba(246,243,236,.08);
+  }
+  .cat-card .swatch{
+    position:absolute; inset:0; opacity:.9;
+  }
+  .cat-card .glass{
+    position:absolute; inset:0; background:linear-gradient(180deg, transparent 40%, rgba(18,19,22,.75) 100%);
+  }
+  .cat-card .num{
+    position:relative; font-family:'JetBrains Mono', monospace; font-size:11px; color:rgba(246,243,236,.55);
+  }
+  .cat-card h3{
+    position:relative; font-family:'Space Grotesk','SG',sans-serif; font-weight:700;
+    font-size:22px; margin-top:6px; color:var(--paper);
+  }
+  .cat-card p{
+    position:relative; font-size:12px; color:rgba(246,243,236,.65); margin-top:4px;
+  }
+  .cta-card{
+    flex:0 0 auto; width:220px; height:340px; border-radius:20px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px; text-align:center; padding:22px; cursor:pointer;
+    border:1px solid rgba(246,243,236,.16); background:rgba(246,243,236,.03);
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .cta-card:hover{ background:rgba(246,243,236,.07); border-color:rgba(246,243,236,.32); }
+  .cta-card .ring{
+    width:46px; height:46px; border-radius:50%; border:1px solid rgba(246,243,236,.35);
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+  }
+  .cta-card h4{
+    font-family:'Space Grotesk','SG',sans-serif; font-weight:700; font-size:17px; color:var(--paper);
+  }
+  .cta-card span{ font-size:12px; color:var(--steel); }
+
+
+  /* next section, just to show the parallax has depth to scroll into */
+  .next{
+    position:relative; background:var(--ink-2);
+    padding:120px 48px; text-align:center;
+    border-top:1px solid rgba(246,243,236,.06);
+  }
+  .next h2{
+    font-family:'Space Grotesk','SG',sans-serif; font-weight:700;
+    font-size:clamp(22px,3vw,34px); color:var(--paper); max-width:620px; margin:0 auto;
+  }
+  .next p{ margin-top:14px; color:var(--steel); font-size:14px; }
+
+  /* ---------- shared section header ---------- */
+  .sec-head{ max-width:1200px; margin:0 auto 40px; padding:0 48px; }
+  .sec-head .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.08em;
+    color:var(--steel); text-transform:uppercase; margin-bottom:10px; display:block;
+  }
+  .sec-head h2{
+    font-family:'Space Grotesk','SG',sans-serif; font-weight:700;
+    font-size:clamp(24px,3vw,34px);
+  }
+  .sec-head .see-all{
+    font-size:13px; color:var(--steel); border-bottom:1px solid rgba(246,243,236,.25);
+    padding-bottom:2px; transition:color .2s ease, border-color .2s ease;
+  }
+  .sec-head .see-all:hover{ color:var(--paper); border-color:var(--paper); }
+  .sec-head-row{ display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+
+  /* ---------- PRODUCTOS DESTACADOS ---------- */
+  .featured-products{ background:var(--ink); padding:100px 0 110px; }
+  .product-strip{
+    display:flex; gap:20px; overflow-x:auto; padding:4px 48px 12px;
+    scroll-snap-type:x proximity;
+  }
+  .product-strip::-webkit-scrollbar{ height:6px; }
+  .product-strip::-webkit-scrollbar-thumb{ background:rgba(246,243,236,.15); border-radius:10px; }
+  .product-tile{
+    flex:0 0 auto; width:240px; scroll-snap-align:start;
+    border:1px solid rgba(246,243,236,.08); border-radius:18px; overflow:hidden;
+    background:var(--ink-2); display:flex; flex-direction:column;
+  }
+  .product-tile .thumb{
+    height:180px; display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(23,195,214,.14), transparent 55%),
+      radial-gradient(circle at 80% 80%, rgba(255,46,120,.12), transparent 55%),
+      var(--ink);
+  }
+  .product-tile .body{ padding:16px 18px 20px; }
+  .product-tile h3{
+    font-family:'Space Grotesk','SG',sans-serif; font-weight:700; font-size:15px; margin-bottom:4px;
+  }
+  .product-tile .price{
+    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--steel); margin-bottom:14px;
+  }
+  .product-tile .quick-add{
+    width:100%; padding:9px 0; border-radius:100px; font-size:12px; font-weight:500;
+    border:1px solid rgba(246,243,236,.18); background:transparent; color:var(--paper);
+    cursor:pointer; transition:.2s ease;
+  }
+  .product-tile .quick-add:hover{ border-color:rgba(246,243,236,.5); }
+  .product-tile .quick-add.added{ background:var(--paper); color:var(--ink); border-color:var(--paper); }
+
+  /* ---------- GALERÍA DE TRABAJOS ---------- */
+  .gallery{ background:var(--ink-2); padding:100px 0 110px; }
+  .gallery-grid{
+    display:grid; grid-template-columns:repeat(6,1fr); grid-auto-rows:120px; gap:16px;
+    max-width:1200px; margin:0 auto; padding:0 48px;
+  }
+  .gallery-tile{
+    position:relative; border-radius:16px; overflow:hidden;
+    display:flex; align-items:flex-end; padding:16px;
+  }
+  .gallery-tile .g-tag{
+    position:relative; font-size:12px; font-weight:500; color:var(--paper);
+  }
+  .gallery-tile .g-sub{
+    position:relative; font-family:'JetBrains Mono', monospace; font-size:10px; color:rgba(246,243,236,.7);
+  }
+  .gallery-tile .g-glass{
+    position:absolute; inset:0; background:linear-gradient(180deg, transparent 40%, rgba(18,19,22,.8) 100%);
+  }
+  .g1{ grid-column:span 3; grid-row:span 2; }
+  .g2{ grid-column:span 3; grid-row:span 1; }
+  .g3{ grid-column:span 3; grid-row:span 1; }
+  .g4{ grid-column:span 2; grid-row:span 1; }
+  .g5{ grid-column:span 2; grid-row:span 1; }
+  .g6{ grid-column:span 2; grid-row:span 1; }
+
+  /* ---------- CÓMO FUNCIONA ---------- */
+  .how{ background:var(--ink); padding:100px 0 110px; }
+  .step-row{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:24px;
+    max-width:1200px; margin:0 auto; padding:0 48px; position:relative;
+  }
+  .step{ position:relative; }
+  .step .num{
+    width:40px; height:40px; border-radius:50%; border:1px solid rgba(246,243,236,.25);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace; font-size:13px; margin-bottom:18px;
+  }
+  .step h3{
+    font-family:'Space Grotesk','SG',sans-serif; font-weight:700; font-size:16px; margin-bottom:8px;
+  }
+  .step p{ font-size:13px; color:var(--steel); line-height:1.5; }
+
+  /* ---------- TESTIMONIOS ---------- */
+  .testimonials{ background:var(--ink-2); padding:100px 0 110px; }
+  .testimonial-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:20px;
+    max-width:1200px; margin:0 auto; padding:0 48px;
+  }
+  .testimonial-card{
+    padding:26px; border-radius:16px; border:1px solid rgba(246,243,236,.08);
+    background:var(--ink);
+  }
+  .testimonial-card p.quote{ font-size:14px; line-height:1.6; margin-bottom:20px; color:var(--paper); }
+  .testimonial-card .who{ display:flex; align-items:center; gap:10px; }
+  .testimonial-card .avatar{
+    width:34px; height:34px; border-radius:50%;
+  }
+  .testimonial-card .name{ font-size:13px; font-weight:500; }
+  .testimonial-card .role{ font-size:11px; color:var(--steel); }
+
+  /* ---------- CTA FINAL ---------- */
+  .final-cta{
+    background:var(--ink); padding:120px 48px; text-align:center;
+    border-top:1px solid rgba(246,243,236,.06);
+  }
+  .final-cta h2{
+    font-family:'Space Grotesk','SG',sans-serif; font-weight:700;
+    font-size:clamp(26px,4vw,44px); max-width:640px; margin:0 auto 16px;
+  }
+  .final-cta p{ color:var(--steel); font-size:14px; margin-bottom:30px; }
+
+  @media (max-width:860px){
+    .step-row{ grid-template-columns:1fr 1fr; }
+    .testimonial-grid{ grid-template-columns:1fr; }
+    .gallery-grid{ grid-template-columns:repeat(2,1fr); grid-auto-rows:140px; }
+    .g1,.g2,.g3,.g4,.g5,.g6{ grid-column:span 1; grid-row:span 1; }
+    .g1{ grid-column:span 2; grid-row:span 2; }
+  }
+
+  @media (max-width:720px){
+    nav{ padding:20px 20px; }
+    .p-mug, .p-cap, .p-shirt, .p-phone{ transform:scale(.6); }
+    .p-mug{ top:12%; left:2%; }
+    .p-cap{ top:15%; right:0%; }
+    .p-shirt{ bottom:20%; left:0%; }
+    .p-phone{ bottom:24%; right:2%; }
+    .step-row{ grid-template-columns:1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .brand, .float-card, .scroll-cue .line{ animation:none !important; }
+    .float-layer{ transform:none !important; }
+  }
+
+  /* ---------- scroll reveal + parallax (secciones debajo del rail) ---------- */
+  .reveal{
+    opacity:0; transform:translateY(32px);
+    transition:opacity .7s cubic-bezier(.16,.8,.3,1), transform .7s cubic-bezier(.16,.8,.3,1);
+  }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  [data-parallax]{ will-change:transform; }
+
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+    [data-parallax]{ transform:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero" id="hero">
+  <div class="noise"></div>
+  <div class="ink-blob" id="blob"></div>
+
+  <nav>
+    <div class="tag">TIENDA <span>·</span> SUBLIMACIÓN</div>
+    <a href="cotizacion.html" class="quote-pill" style="font-family:'Inter',sans-serif; text-transform:none; letter-spacing:normal;">
+      <span>Mi cotización</span><span class="count" id="navCount">0</span>
+    </a>
+  </nav>
+
+  <div class="brand-wrap">
+    <h1 class="brand">TINTA VIVA</h1>
+    <p class="tagline">Sublimación textil y objetos personalizados <b>que no se despega, no se destiñe.</b></p>
+    <div class="cta-row">
+      <a href="#catalogPin" class="btn primary">Ver catálogo</a>
+      <a href="cotizacion.html" class="btn">Cotizar diseño</a>
+    </div>
+  </div>
+
+  <!-- floating products, each parallax layer moves at its own depth -->
+  <div class="float-layer p-mug" data-depth="0.06" data-scroll="0.25">
+    <div class="float-card">
+      <svg width="120" height="130" viewBox="0 0 120 130">
+        <defs>
+          <linearGradient id="gMug" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#17C3D6"/>
+            <stop offset="55%" stop-color="#FF2E78"/>
+            <stop offset="100%" stop-color="#FFC53D"/>
+          </linearGradient>
+        </defs>
+        <rect x="18" y="24" width="66" height="82" rx="8" fill="#F6F3EC"/>
+        <path d="M84 40 h14 a12 12 0 0 1 0 40 h-14 z" fill="none" stroke="#F6F3EC" stroke-width="7"/>
+        <rect x="18" y="24" width="66" height="34" rx="8" fill="url(#gMug)"/>
+      </svg>
+      <span class="spec">CERÁMICA · 11OZ</span>
+    </div>
+  </div>
+
+  <div class="float-layer p-cap" data-depth="0.045" data-scroll="0.15">
+    <div class="float-card">
+      <svg width="130" height="90" viewBox="0 0 130 90">
+        <defs>
+          <linearGradient id="gCap" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#FFC53D"/>
+            <stop offset="100%" stop-color="#FF2E78"/>
+          </linearGradient>
+        </defs>
+        <path d="M10 62 Q65 8 120 62 Q65 46 10 62Z" fill="url(#gCap)"/>
+        <path d="M118 60 q22 4 22 14 q-22 6 -30 -4 Z" fill="#F6F3EC"/>
+        <circle cx="65" cy="26" r="5" fill="#F6F3EC"/>
+      </svg>
+      <span class="spec">GORRA · POLIÉSTER</span>
+    </div>
+  </div>
+
+  <div class="float-layer p-shirt" data-depth="0.08" data-scroll="0.35">
+    <div class="float-card">
+      <svg width="150" height="160" viewBox="0 0 150 160">
+        <defs>
+          <radialGradient id="gShirt" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#17C3D6"/>
+            <stop offset="60%" stop-color="#FF2E78"/>
+            <stop offset="100%" stop-color="#FFC53D"/>
+          </radialGradient>
+        </defs>
+        <path d="M45 10 L60 22 H90 L105 10 L140 32 L122 56 L108 46 V150 H42 V46 L28 56 L10 32 Z" fill="#F6F3EC"/>
+        <circle cx="75" cy="70" r="30" fill="url(#gShirt)"/>
+      </svg>
+      <span class="spec">ALGODÓN POLY · S–XL</span>
+    </div>
+  </div>
+
+  <div class="float-layer p-phone" data-depth="0.035" data-scroll="0.1">
+    <div class="float-card">
+      <svg width="86" height="150" viewBox="0 0 86 150">
+        <defs>
+          <linearGradient id="gPhone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FF2E78"/>
+            <stop offset="100%" stop-color="#17C3D6"/>
+          </linearGradient>
+        </defs>
+        <rect x="4" y="4" width="78" height="142" rx="18" fill="#F6F3EC"/>
+        <rect x="14" y="18" width="58" height="90" rx="6" fill="url(#gPhone)"/>
+        <circle cx="43" cy="128" r="6" fill="#1b1c20" opacity=".25"/>
+      </svg>
+      <span class="spec">CASE · MAGSAFE</span>
+    </div>
+  </div>
+
+  <div class="scroll-cue">
+    <span>scroll</span>
+    <div class="line"></div>
+  </div>
+</section>
+
+<section class="catalog-pin" id="catalogPin">
+  <div class="catalog-track">
+    <div class="catalog-heading">Destacados <b>· 6 de 14 categorías</b></div>
+    <div class="catalog-index" id="catalogIndex"></div>
+    <div class="catalog-rail" id="catalogRail"></div>
+  </div>
+</section>
+
+<!-- PRODUCTOS DESTACADOS -->
+<section class="featured-products">
+  <div class="sec-head reveal">
+    <div class="sec-head-row">
+      <div>
+        <span class="eyebrow">Lo más pedido</span>
+        <h2>Productos destacados</h2>
+      </div>
+      <a href="#catalogPin" class="see-all">Ver categorías →</a>
+    </div>
+  </div>
+  <div class="product-strip" id="productStrip"></div>
+</section>
+
+<!-- GALERÍA DE TRABAJOS REALES -->
+<section class="gallery">
+  <div class="sec-head reveal">
+    <span class="eyebrow">Prueba social</span>
+    <h2>Trabajos que ya entregamos</h2>
+  </div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</section>
+
+<!-- CÓMO FUNCIONA -->
+<section class="how">
+  <div class="sec-head reveal">
+    <span class="eyebrow">El proceso</span>
+    <h2>Cómo funciona tu cotización</h2>
+  </div>
+  <div class="step-row">
+    <div class="step reveal">
+      <div class="num" data-parallax="0.05">01</div>
+      <h3>Cuéntanos tu idea</h3>
+      <p>Sube tu diseño, foto o logo — o solo cuéntanos qué tienes en mente.</p>
+    </div>
+    <div class="step reveal">
+      <div class="num" data-parallax="0.08">02</div>
+      <h3>Te cotizamos</h3>
+      <p>Te confirmamos precio y tiempo de entrega en menos de 24h hábiles.</p>
+    </div>
+    <div class="step reveal">
+      <div class="num" data-parallax="0.05">03</div>
+      <h3>Confirmas tu pedido</h3>
+      <p>Coordinamos detalles finales de material, cantidad y forma de pago.</p>
+    </div>
+    <div class="step reveal">
+      <div class="num" data-parallax="0.08">04</div>
+      <h3>Recibes tu pedido</h3>
+      <p>Recojo en tienda o delivery, con tu diseño ya sublimado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIOS -->
+<section class="testimonials">
+  <div class="sec-head reveal">
+    <span class="eyebrow">Clientes</span>
+    <h2>Lo que dicen de nosotros</h2>
+  </div>
+  <div class="testimonial-grid" id="testimonialGrid"></div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="final-cta reveal">
+  <h2>¿Listo para cotizar tu diseño?</h2>
+  <p>Sin compromiso — armas tu pedido y te confirmamos precio antes de pagar nada.</p>
+  <div class="cta-row" style="justify-content:center;">
+    <a href="#catalogPin" class="btn primary">Ver catálogo</a>
+    <a href="cotizacion.html" class="btn">Ir a mi cotización</a>
+  </div>
+</section>
+
+<footer style="padding:40px 48px; border-top:1px solid rgba(246,243,236,.06); display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--steel);">
+  <span>Tinta Viva · sublimación textil y objetos personalizados</span>
+  <span>Lima, Perú</span>
+</footer>
+
+<script>
+  const hero = document.getElementById('hero');
+  const blob = document.getElementById('blob');
+  const layers = document.querySelectorAll('.float-layer');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let mx = window.innerWidth/2, my = window.innerHeight/2;
+  let tx = mx, ty = my;
+
+  if(!reduce){
+    hero.addEventListener('mousemove', (e) => {
+      mx = e.clientX; my = e.clientY;
+    });
+
+    function raf(){
+      tx += (mx - tx) * 0.08;
+      ty += (my - ty) * 0.08;
+      blob.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%,-50%)`;
+
+      const cx = window.innerWidth/2, cy = window.innerHeight/2;
+      const dx = (tx - cx), dy = (ty - cy);
+
+      layers.forEach(el=>{
+        const depth = parseFloat(el.dataset.depth);
+        el.style.transform = `translate3d(${dx*depth}px, ${dy*depth}px, 0)`;
+      });
+
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      layers.forEach(el=>{
+        const s = parseFloat(el.dataset.scroll);
+        el.style.marginTop = `${y*s}px`;
+      });
+      blob.style.opacity = Math.max(0.16 - y/1400, 0);
+    }, {passive:true});
+  }
+
+  /* ---- category showcase: pin + horizontal scroll ---- */
+  const allCategories = [
+    'Tazas','Polos','Gorras','Cases','Llaveros','Cuadros','Termos',
+    'Platos','Rompecabezas','Mousepads','Bolsas','Cojines','Relojes','Stickers'
+  ];
+  const featured = allCategories.slice(0, 6);
+  const gradients = [
+    'linear-gradient(135deg,#17C3D6,#121316)',
+    'linear-gradient(135deg,#FF2E78,#121316)',
+    'linear-gradient(135deg,#FFC53D,#121316)',
+    'linear-gradient(135deg,#17C3D6,#FF2E78)',
+    'linear-gradient(135deg,#FF2E78,#FFC53D)',
+    'linear-gradient(135deg,#FFC53D,#17C3D6)'
+  ];
+
+  const rail = document.getElementById('catalogRail');
+  const index = document.getElementById('catalogIndex');
+
+  function scrollToAll(){
+    const target = document.querySelector('.featured-products');
+    target.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  featured.forEach((name, i) => {
+    const card = document.createElement('a');
+    card.href = 'producto.html';
+    card.className = 'cat-card';
+    card.style.display = 'flex';
+    card.innerHTML = `
+      <div class="swatch" style="background:${gradients[i % gradients.length]}"></div>
+      <div class="glass"></div>
+      <span class="num">${String(i+1).padStart(2,'0')} / ${allCategories.length}</span>
+      <h3>${name}</h3>
+      <p>Sublimación a color completo, foto o diseño propio.</p>
+    `;
+    rail.appendChild(card);
+
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    dot.title = name;
+    dot.addEventListener('click', () => {
+      const cardLeft = card.offsetLeft;
+      const target = pin.offsetTop + cardLeft;
+      window.scrollTo({ top: target, behavior: 'smooth' });
+    });
+    index.appendChild(dot);
+  });
+
+  const ctaCard = document.createElement('div');
+  ctaCard.className = 'cta-card';
+  ctaCard.innerHTML = `
+    <div class="ring">→</div>
+    <h4>Ver productos destacados</h4>
+    <span>Lo más pedido de todas las categorías</span>
+  `;
+  ctaCard.addEventListener('click', scrollToAll);
+  rail.appendChild(ctaCard);
+
+  const dots = index.querySelectorAll('.dot');
+  const pin = document.getElementById('catalogPin');
+
+  function getMaxTranslate(){
+    return Math.max(rail.scrollWidth - window.innerWidth + 48, 0);
+  }
+
+  function sizePin(){
+    const maxTranslate = getMaxTranslate();
+    pin.style.height = `${window.innerHeight + maxTranslate}px`;
+  }
+
+  function updateCatalog(){
+    const maxTranslate = getMaxTranslate();
+    const pinTop = pin.offsetTop;
+    const scrollable = pin.offsetHeight - window.innerHeight;
+    const progress = scrollable > 0
+      ? Math.min(Math.max((window.scrollY - pinTop) / scrollable, 0), 1)
+      : 0;
+
+    rail.style.transform = `translate3d(${-progress * maxTranslate}px,0,0)`;
+
+    const railX = progress * maxTranslate;
+    let activeIdx = 0;
+    dots.forEach((d,i)=>{
+      const card = rail.children[i];
+      if(card.offsetLeft <= railX + window.innerWidth/2) activeIdx = i;
+      d.classList.remove('active');
+    });
+    dots[activeIdx].classList.add('active');
+  }
+
+  sizePin();
+  window.addEventListener('scroll', updateCatalog, {passive:true});
+  window.addEventListener('resize', () => { sizePin(); updateCatalog(); });
+  updateCatalog();
+
+  const navCount = document.getElementById('navCount');
+  if(navCount) navCount.textContent = localStorage.getItem('tv_quote_count') || '0';
+
+  /* ---- productos destacados ---- */
+  const featuredProducts = [
+    { name:'Taza sublimada 11oz', price:'S/ 22 – S/ 35', icon:'mug' },
+    { name:'Polo dry-fit', price:'S/ 38 – S/ 55', icon:'shirt' },
+    { name:'Gorra trucker', price:'S/ 25 – S/ 32', icon:'cap' },
+    { name:'Case MagSafe', price:'S/ 28 – S/ 40', icon:'phone' },
+    { name:'Taza mágica', price:'S/ 30 – S/ 42', icon:'mug' },
+    { name:'Polo algodón', price:'S/ 32 – S/ 48', icon:'shirt' },
+  ];
+  const icons = {
+    mug: `<svg width="72" height="78" viewBox="0 0 120 130"><defs><linearGradient id="pgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#17C3D6"/><stop offset="55%" stop-color="#FF2E78"/><stop offset="100%" stop-color="#FFC53D"/></linearGradient></defs><rect x="18" y="24" width="66" height="82" rx="8" fill="#F6F3EC"/><path d="M84 40 h14 a12 12 0 0 1 0 40 h-14 z" fill="none" stroke="#F6F3EC" stroke-width="7"/><rect x="18" y="24" width="66" height="34" rx="8" fill="url(#pgA)"/></svg>`,
+    cap: `<svg width="80" height="55" viewBox="0 0 130 90"><defs><linearGradient id="pgB" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#FFC53D"/><stop offset="100%" stop-color="#FF2E78"/></linearGradient></defs><path d="M10 62 Q65 8 120 62 Q65 46 10 62Z" fill="url(#pgB)"/><path d="M118 60 q22 4 22 14 q-22 6 -30 -4 Z" fill="#F6F3EC"/><circle cx="65" cy="26" r="5" fill="#F6F3EC"/></svg>`,
+    shirt: `<svg width="86" height="92" viewBox="0 0 150 160"><defs><radialGradient id="pgC" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#17C3D6"/><stop offset="60%" stop-color="#FF2E78"/><stop offset="100%" stop-color="#FFC53D"/></radialGradient></defs><path d="M45 10 L60 22 H90 L105 10 L140 32 L122 56 L108 46 V150 H42 V46 L28 56 L10 32 Z" fill="#F6F3EC"/><circle cx="75" cy="70" r="30" fill="url(#pgC)"/></svg>`,
+    phone: `<svg width="50" height="86" viewBox="0 0 86 150"><defs><linearGradient id="pgD" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF2E78"/><stop offset="100%" stop-color="#17C3D6"/></linearGradient></defs><rect x="4" y="4" width="78" height="142" rx="18" fill="#F6F3EC"/><rect x="14" y="18" width="58" height="90" rx="6" fill="url(#pgD)"/></svg>`,
+  };
+
+  const productStrip = document.getElementById('productStrip');
+  featuredProducts.forEach((p, i) => {
+    const tile = document.createElement('div');
+    tile.className = 'product-tile reveal';
+    tile.style.transitionDelay = `${(i % 4) * 70}ms`;
+    tile.innerHTML = `
+      <a href="producto.html" style="display:contents;">
+        <div class="thumb" data-parallax="${0.04 + (i % 3) * 0.02}">${icons[p.icon]}</div>
+      </a>
+      <div class="body">
+        <h3>${p.name}</h3>
+        <p class="price">${p.price}</p>
+        <button class="quick-add" data-idx="${i}">Agregar rápido</button>
+      </div>
+    `;
+    productStrip.appendChild(tile);
+  });
+
+  productStrip.querySelectorAll('.quick-add').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const n = parseInt(localStorage.getItem('tv_quote_count') || '0', 10) + 1;
+      localStorage.setItem('tv_quote_count', n);
+      if(navCount) navCount.textContent = n;
+      btn.textContent = 'Agregado ✓';
+      btn.classList.add('added');
+      setTimeout(() => { btn.textContent = 'Agregar rápido'; btn.classList.remove('added'); }, 1600);
+    });
+  });
+
+  /* ---- galería de trabajos reales ---- */
+  const galleryItems = [
+    { cls:'g1', name:'Set de tazas corporativas', sub:'Evento · 40 unidades', grad:'linear-gradient(135deg,#17C3D6,#121316)', speed:0.03 },
+    { cls:'g2', name:'Polos para equipo de running', sub:'Textil · 25 unidades', grad:'linear-gradient(135deg,#FF2E78,#121316)', speed:0.07 },
+    { cls:'g3', name:'Cases personalizados', sub:'Regalo empresarial', grad:'linear-gradient(135deg,#FFC53D,#121316)', speed:0.05 },
+    { cls:'g4', name:'Cuadro foto familiar', sub:'Regalo', grad:'linear-gradient(135deg,#17C3D6,#FF2E78)', speed:0.08 },
+    { cls:'g5', name:'Gorras promocionales', sub:'Marca · 60 unidades', grad:'linear-gradient(135deg,#FF2E78,#FFC53D)', speed:0.04 },
+    { cls:'g6', name:'Termos deportivos', sub:'Equipo de trail', grad:'linear-gradient(135deg,#FFC53D,#17C3D6)', speed:0.06 },
+  ];
+  const galleryGrid = document.getElementById('galleryGrid');
+  galleryItems.forEach((g, i) => {
+    const tile = document.createElement('div');
+    tile.className = `gallery-tile ${g.cls} reveal`;
+    tile.style.background = g.grad;
+    tile.style.transitionDelay = `${(i % 6) * 60}ms`;
+    tile.setAttribute('data-parallax', g.speed);
+    tile.innerHTML = `
+      <div class="g-glass"></div>
+      <div>
+        <div class="g-tag">${g.name}</div>
+        <div class="g-sub">${g.sub}</div>
+      </div>
+    `;
+    galleryGrid.appendChild(tile);
+  });
+
+  /* ---- testimonios ---- */
+  const testimonials = [
+    { quote:'Pedimos 40 tazas para un evento y llegaron impecables, todas parejas en color. Ya son nuestro proveedor fijo.', name:'Marisol Vega', role:'Coordinadora de eventos' },
+    { quote:'Cotizaron rápido y el polo quedó exacto al diseño que mandamos. Buena comunicación durante todo el proceso.', name:'Renzo Castillo', role:'Capitán equipo de running' },
+    { quote:'El case llegó con la foto tal cual la envié, buena calidad de impresión y llegó antes de lo esperado.', name:'Daniela Ponce', role:'Cliente particular' },
+  ];
+  const testimonialGrid = document.getElementById('testimonialGrid');
+  const avatarGrads = ['linear-gradient(135deg,#17C3D6,#FF2E78)','linear-gradient(135deg,#FF2E78,#FFC53D)','linear-gradient(135deg,#FFC53D,#17C3D6)'];
+  testimonials.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'testimonial-card reveal';
+    card.style.transitionDelay = `${i * 90}ms`;
+    card.innerHTML = `
+      <p class="quote">"${t.quote}"</p>
+      <div class="who">
+        <div class="avatar" data-parallax="0.04" style="background:${avatarGrads[i % avatarGrads.length]}"></div>
+        <div>
+          <div class="name">${t.name}</div>
+          <div class="role">${t.role}</div>
+        </div>
+      </div>
+    `;
+    testimonialGrid.appendChild(card);
+  });
+
+  /* ---- scroll reveal (fade + rise on first entry) ---- */
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if(!reduceMotion){
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    /* ---- continuous parallax drift for elements below the hero ---- */
+    const parallaxEls = Array.from(document.querySelectorAll('[data-parallax]'));
+    let ticking = false;
+
+    function applyParallax(){
+      const centerY = window.innerHeight / 2;
+      parallaxEls.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if(rect.bottom < -200 || rect.top > window.innerHeight + 200) return;
+        const speed = parseFloat(el.dataset.parallax) || 0.05;
+        const distanceFromCenter = (rect.top + rect.height / 2) - centerY;
+        const offset = Math.max(Math.min(-distanceFromCenter * speed, 40), -40);
+        el.style.transform = `translate3d(0, ${offset}px, 0)`;
+      });
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if(!ticking){
+        requestAnimationFrame(applyParallax);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', applyParallax);
+    applyParallax();
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+  }
+</script>
+
+</body>
+</html>

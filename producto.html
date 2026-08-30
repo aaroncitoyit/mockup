@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taza sublimada 11oz — Tinta Viva</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .product{
+    display:grid; grid-template-columns:1.1fr 1fr; gap:64px;
+    max-width:1160px; margin:0 auto; padding:56px 48px 100px;
+  }
+  @media (max-width:860px){ .product{ grid-template-columns:1fr; padding:32px 24px 80px; gap:36px; } }
+
+  /* gallery */
+  .gallery-main{
+    aspect-ratio:1/1; border-radius:20px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--ink-2); border:1px solid rgba(246,243,236,.06);
+  }
+  .gallery-thumbs{ display:flex; gap:10px; margin-top:12px; }
+  .gallery-thumbs div{
+    width:64px; height:64px; border-radius:10px; background:var(--ink-2);
+    border:1px solid rgba(246,243,236,.1); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .gallery-thumbs div.active{ border-color:var(--paper); }
+
+  /* info column */
+  .breadcrumb{ font-size:12px; color:var(--steel); margin-bottom:14px; }
+  .breadcrumb a:hover{ color:var(--paper); }
+  .product h1{ font-size:clamp(26px,3vw,36px); margin-bottom:10px; }
+  .price-hint{
+    font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--steel);
+    margin-bottom:22px;
+  }
+  .product-desc{ font-size:14px; color:var(--steel); line-height:1.6; margin-bottom:28px; max-width:46ch; }
+
+  .field{ margin-bottom:26px; }
+  .field label.title{
+    display:block; font-size:13px; font-weight:500; margin-bottom:10px;
+  }
+  .options{ display:flex; gap:10px; flex-wrap:wrap; }
+  .opt{
+    padding:9px 16px; border-radius:100px; font-size:13px;
+    border:1px solid rgba(246,243,236,.16); cursor:pointer;
+    color:var(--paper); background:transparent; transition:.2s ease;
+  }
+  .opt.selected{ background:var(--paper); color:var(--ink); border-color:var(--paper); font-weight:500; }
+
+  .swatch-row{ display:flex; gap:10px; }
+  .swatch{
+    width:32px; height:32px; border-radius:50%; cursor:pointer;
+    border:2px solid transparent; position:relative;
+  }
+  .swatch.selected{ border-color:var(--paper); }
+  .swatch[data-color="Blanco"]{ background:#F6F3EC; }
+  .swatch[data-color="Negro"]{ background:#1b1c20; border:1px solid rgba(246,243,236,.3); }
+  .swatch[data-color="Cian"]{ background:var(--cyan); }
+  .swatch[data-color="Magenta"]{ background:var(--magenta); }
+
+  .qty-row{ display:flex; align-items:center; gap:14px; }
+  .qty-btn{
+    width:34px; height:34px; border-radius:50%; border:1px solid rgba(246,243,236,.18);
+    background:transparent; color:var(--paper); font-size:16px; cursor:pointer;
+  }
+  .qty-btn:hover{ border-color:rgba(246,243,236,.5); }
+  .qty-val{ font-family:'JetBrains Mono', monospace; font-size:15px; min-width:20px; text-align:center; }
+
+  .dropzone{
+    border:1px dashed rgba(246,243,236,.24); border-radius:14px;
+    padding:22px; text-align:center; cursor:pointer;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .dropzone:hover{ border-color:rgba(246,243,236,.5); background:rgba(246,243,236,.02); }
+  .dropzone p{ font-size:13px; color:var(--steel); }
+  .dropzone p.filename{ color:var(--paper); }
+  .dropzone input{ display:none; }
+
+  textarea{
+    width:100%; min-height:80px; resize:vertical;
+    background:var(--ink-2); border:1px solid rgba(246,243,236,.12);
+    border-radius:12px; padding:12px 14px; color:var(--paper);
+    font-family:'Inter',sans-serif; font-size:13px;
+  }
+  textarea:focus{ outline:none; border-color:rgba(246,243,236,.4); }
+
+  .add-row{ display:flex; gap:12px; align-items:center; margin-top:8px; }
+  .toast{
+    position:fixed; bottom:28px; left:50%; transform:translate(-50%,20px);
+    background:var(--paper); color:var(--ink); font-size:13px; font-weight:500;
+    padding:12px 22px; border-radius:100px; opacity:0; pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease; z-index:30;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="index.html" class="wordmark">TINTA VIVA</a>
+  <div class="links">
+    <a href="index.html">Categorías</a>
+    <a href="cotizacion.html" class="quote-pill">
+      <span>Mi cotización</span><span class="count" id="navCount">0</span>
+    </a>
+  </div>
+</nav>
+
+<div class="product">
+  <div>
+    <div class="gallery-main">
+      <svg width="220" height="240" viewBox="0 0 120 130">
+        <defs>
+          <linearGradient id="gMug" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#17C3D6"/>
+            <stop offset="55%" stop-color="#FF2E78"/>
+            <stop offset="100%" stop-color="#FFC53D"/>
+          </linearGradient>
+        </defs>
+        <rect x="18" y="24" width="66" height="82" rx="8" fill="#F6F3EC"/>
+        <path d="M84 40 h14 a12 12 0 0 1 0 40 h-14 z" fill="none" stroke="#F6F3EC" stroke-width="7"/>
+        <rect x="18" y="24" width="66" height="34" rx="8" fill="url(#gMug)"/>
+      </svg>
+    </div>
+    <div class="gallery-thumbs">
+      <div class="active"></div>
+      <div></div>
+      <div></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="breadcrumb"><a href="index.html">Categorías</a> / <a href="index.html">Tazas</a> / Taza sublimada 11oz</div>
+    <h1>Taza sublimada 11oz</h1>
+    <p class="price-hint">Precio referencial S/ 22 – S/ 35 · se confirma en tu cotización</p>
+    <p class="product-desc">Cerámica blanca de alta densidad, apta para lavavajillas y microondas. Ideal para diseño personalizado, foto o logo a color completo.</p>
+
+    <div class="field">
+      <label class="title">Tamaño</label>
+      <div class="options" id="sizeOptions">
+        <button class="opt selected" data-value="11oz">11oz</button>
+        <button class="opt" data-value="15oz">15oz</button>
+        <button class="opt" data-value="mágica">Mágica (cambia de color)</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="title">Color base</label>
+      <div class="swatch-row" id="colorOptions">
+        <div class="swatch selected" data-color="Blanco"></div>
+        <div class="swatch" data-color="Negro"></div>
+        <div class="swatch" data-color="Cian"></div>
+        <div class="swatch" data-color="Magenta"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="title">Cantidad</label>
+      <div class="qty-row">
+        <button class="qty-btn" id="qtyMinus">−</button>
+        <span class="qty-val" id="qtyVal">1</span>
+        <button class="qty-btn" id="qtyPlus">+</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="title">Tu diseño (opcional en este paso)</label>
+      <div class="dropzone" id="dropzone">
+        <p id="dropzoneText">Arrastra tu imagen o PDF, o haz clic para elegir un archivo</p>
+        <input type="file" id="fileInput" accept="image/*,.pdf">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="title">Notas para tu pedido</label>
+      <textarea id="note" placeholder="Ej. quiero el logo centrado, en tonos cian y magenta"></textarea>
+    </div>
+
+    <div class="add-row">
+      <button class="btn primary" id="addBtn">Agregar a mi cotización</button>
+      <a href="cotizacion.html" class="btn">Ver cotización</a>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <span>Tinta Viva · sublimación textil y objetos personalizados</span>
+  <span>Lima, Perú</span>
+</footer>
+
+<div class="toast" id="toast">Producto agregado a tu cotización</div>
+
+<script>
+  function wireOptions(containerId, className){
+    const container = document.getElementById(containerId);
+    container.querySelectorAll('.' + className).forEach(el=>{
+      el.addEventListener('click', ()=>{
+        container.querySelectorAll('.' + className).forEach(o=>o.classList.remove('selected'));
+        el.classList.add('selected');
+      });
+    });
+  }
+  wireOptions('sizeOptions', 'opt');
+  wireOptions('colorOptions', 'swatch');
+
+  let qty = 1;
+  const qtyVal = document.getElementById('qtyVal');
+  document.getElementById('qtyMinus').addEventListener('click', ()=>{
+    qty = Math.max(1, qty - 1); qtyVal.textContent = qty;
+  });
+  document.getElementById('qtyPlus').addEventListener('click', ()=>{
+    qty = Math.min(999, qty + 1); qtyVal.textContent = qty;
+  });
+
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const dropzoneText = document.getElementById('dropzoneText');
+  dropzone.addEventListener('click', ()=> fileInput.click());
+  fileInput.addEventListener('change', ()=>{
+    if(fileInput.files.length){
+      dropzoneText.textContent = fileInput.files[0].name;
+      dropzoneText.classList.add('filename');
+    }
+  });
+
+  function getQuoteCount(){
+    return parseInt(localStorage.getItem('tv_quote_count') || '0', 10);
+  }
+  function setQuoteCount(n){
+    localStorage.setItem('tv_quote_count', n);
+    document.getElementById('navCount').textContent = n;
+  }
+  setQuoteCount(getQuoteCount());
+
+  const toast = document.getElementById('toast');
+  document.getElementById('addBtn').addEventListener('click', ()=>{
+    setQuoteCount(getQuoteCount() + 1);
+    toast.classList.add('show');
+    setTimeout(()=> toast.classList.remove('show'), 2200);
+  });
+</script>
+
+</body>
+</html>
