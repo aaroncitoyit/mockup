@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nosotros — Tinta Viva</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body{ background:var(--ink); }
+  .page-wrap{ max-width:1200px; margin:0 auto; padding:56px 48px 100px; }
+  .hero-story{ display:grid; grid-template-columns:1.15fr .85fr; align-items:center; gap:32px; }
+  .eyebrow{ font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.08em; color:var(--steel); text-transform:uppercase; }
+  .hero-story h1{ font-size:clamp(32px,5vw,56px); line-height:1; margin:16px 0 18px; }
+  .hero-story p{ color:var(--steel); line-height:1.8; font-size:15px; }
+  .hero-actions{ display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; }
+  .feature-card{ background:rgba(246,243,236,.02); border:1px solid rgba(246,243,236,.08); border-radius:24px; padding:26px; }
+  .metrics{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:34px; }
+  .metric{ background:rgba(246,243,236,.02); border:1px solid rgba(246,243,236,.08); border-radius:18px; padding:22px 18px; }
+  .metric strong{ font-family:'Space Grotesk', sans-serif; font-size:28px; display:block; margin-bottom:8px; }
+  .metric span{ font-size:12px; color:var(--steel); }
+  .story-grid{ display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:72px; }
+  .story-box{ background:var(--ink-2); border:1px solid rgba(246,243,236,.08); border-radius:22px; padding:28px; }
+  .story-box h3{ font-size:clamp(22px,3vw,32px); margin-bottom:12px; }
+  .story-box p, .story-box li{ color:var(--steel); line-height:1.8; font-size:14px; }
+  .story-box ul{ list-style:none; display:grid; gap:12px; margin-top:18px; }
+  .story-box li::before{ content:'•'; color:var(--yellow); margin-right:10px; }
+  .values{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:28px; }
+  .value{ padding:22px 18px; border-radius:18px; border:1px solid rgba(246,243,236,.08); background:rgba(246,243,236,.02); }
+  .value h4{ margin-bottom:8px; font-size:18px; }
+  .value p{ color:var(--steel); line-height:1.7; font-size:13px; }
+  .cta-band{ margin-top:72px; padding:28px 30px; border-radius:24px; background:linear-gradient(135deg, rgba(23,195,214,.11), rgba(255,46,120,.08)); border:1px solid rgba(246,243,236,.08); display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .cta-band h3{ font-size:clamp(22px,3vw,32px); }
+  .cta-band p{ color:var(--steel); margin-top:8px; }
+  @media (max-width:860px){ .hero-story, .story-grid, .metrics, .values{ grid-template-columns:1fr; } .page-wrap{ padding:40px 24px 80px; } }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="index.html" class="wordmark">TINTA VIVA</a>
+  <div class="links">
+    <a href="index.html">Inicio</a>
+    <a href="nosotros.html">Nosotros</a>
+    <a href="tienda.html">Tienda</a>
+    <a href="contacto.html">Contacto</a>
+  </div>
+  <a href="cotizacion.html" class="quote-pill">
+    <span>Mi cotización</span><span class="count" id="navCount">0</span>
+  </a>
+</nav>
+
+<div class="page-wrap">
+  <section class="hero-story">
+    <div>
+      <span class="eyebrow">Nosotros</span>
+      <h1>Diseñamos productos que se usan todos los días.</h1>
+      <p>En Tinta Viva combinamos diseño, producción y atención cercana para entregar artículos personalizados con una presencia premium y un acabado que se siente bien desde el primer uso.</p>
+      <div class="hero-actions">
+        <a href="tienda.html" class="btn primary">Ver catálogo</a>
+        <a href="contacto.html" class="btn">Hablemos</a>
+      </div>
+    </div>
+    <div class="feature-card">
+      <span class="eyebrow">Qué hacemos</span>
+      <h3 style="margin-top:12px; font-size:28px;">Sublimación textil y objetos personalizados para marcas, eventos y regalos.</h3>
+      <div class="metrics">
+        <div class="metric"><strong>1.2k+</strong><span>pedidos entregados</span></div>
+        <div class="metric"><strong>24h</strong><span>respuesta promedio</span></div>
+        <div class="metric"><strong>4.9/5</strong><span>satisfacción</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="story-grid">
+    <div class="story-box">
+      <span class="eyebrow">Nuestra forma de trabajar</span>
+      <h3>Simple, transparente y orientada a resultados.</h3>
+      <p>Nos enfocamos en eliminar la fricción del pedido: te escuchamos, te asesoramos, revisamos materiales, confirmamos producción y te entregamos un producto listo para usar o vender.</p>
+      <ul>
+        <li>Asesoría rápida para elegir el producto ideal.</li>
+        <li>Revisión de diseño o logo antes de producción.</li>
+        <li>Comunicación clara en precio, materiales y tiempos.</li>
+      </ul>
+    </div>
+    <div class="story-box">
+      <span class="eyebrow">Nuestra promesa</span>
+      <h3>Calidad, consistencia y servicio real.</h3>
+      <p>Trabajamos con materiales pensados para soportar uso diario, lavado y uso frecuente. Nuestro objetivo es que cada pieza se sienta premium, sin importar si es un regalo o una pieza corporativa.</p>
+      <div class="values">
+        <div class="value">
+          <h4>Material</h4>
+          <p>Textiles y bases premium para mejor acabado.</p>
+        </div>
+        <div class="value">
+          <h4>Diseño</h4>
+          <p>Estética moderna y funcional para marcas.</p>
+        </div>
+        <div class="value">
+          <h4>Atención</h4>
+          <p>Respuesta ágil y cercana en cada etapa.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div>
+      <span class="eyebrow">¿Listo para empezar?</span>
+      <h3>Hagamos tu próximo pedido.</h3>
+      <p>Te ayudamos a elegir el producto correcto según su uso, cantidad y estilo.</p>
+    </div>
+    <div class="hero-actions" style="margin-top:0;">
+      <a href="tienda.html" class="btn primary">Explorar tienda</a>
+      <a href="cotizacion.html" class="btn">Cotizar ahora</a>
+    </div>
+  </section>
+</div>
+
+<footer class="site-footer">
+  <span>Tinta Viva · sublimación textil y objetos personalizados</span>
+  <span>Lima, Perú</span>
+</footer>
+
+<script>
+  const navCount = document.getElementById('navCount');
+  navCount.textContent = localStorage.getItem('tv_quote_count') || '0';
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contacto — Tinta Viva</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body{ background:var(--ink); }
+  .contact-wrap{ max-width:1200px; margin:0 auto; padding:56px 48px 100px; }
+  .contact-grid{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:32px; }
+  .panel{ background:rgba(246,243,236,.02); border:1px solid rgba(246,243,236,.08); border-radius:24px; padding:30px; }
+  .eyebrow{ font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.08em; color:var(--steel); text-transform:uppercase; }
+  .panel h1, .panel h2{ font-size:clamp(28px,4vw,42px); margin-top:12px; }
+  .panel p, .panel li{ color:var(--steel); line-height:1.8; }
+  .list{ list-style:none; display:grid; gap:16px; margin-top:24px; }
+  .list li{ display:flex; gap:12px; align-items:flex-start; }
+  .dot{ width:10px; height:10px; border-radius:50%; background:var(--cyan); margin-top:9px; }
+  .form-grid{ display:grid; gap:16px; }
+  .field{ display:grid; gap:8px; }
+  .field label{ color:var(--steel); font-size:12px; }
+  .field input, .field textarea{ width:100%; background:var(--ink); border:1px solid rgba(246,243,236,.14); color:var(--paper); border-radius:12px; padding:12px 14px; font-family:'Inter',sans-serif; font-size:14px; }
+  .field textarea{ min-height:120px; resize:vertical; }
+  .field input:focus, .field textarea:focus{ outline:none; border-color:rgba(246,243,236,.38); }
+  .cta-row{ display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; }
+  .success{ display:none; margin-top:16px; padding:12px 14px; border-radius:12px; background:rgba(23,195,214,.08); border:1px solid rgba(23,195,214,.2); color:var(--paper); }
+  .success.show{ display:block; }
+  @media (max-width:860px){ .contact-grid{ grid-template-columns:1fr; } .contact-wrap{ padding:40px 24px 80px; } }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="index.html" class="wordmark">TINTA VIVA</a>
+  <div class="links">
+    <a href="index.html">Inicio</a>
+    <a href="nosotros.html">Nosotros</a>
+    <a href="tienda.html">Tienda</a>
+    <a href="contacto.html">Contacto</a>
+  </div>
+  <a href="cotizacion.html" class="quote-pill">
+    <span>Mi cotización</span><span class="count" id="navCount">0</span>
+  </a>
+</nav>
+
+<div class="contact-wrap">
+  <div class="contact-grid">
+    <section class="panel">
+      <span class="eyebrow">Contacto</span>
+      <h1>Hablemos de tu proyecto.</h1>
+      <p>Ya sea para un regalo, evento o marca, te ayudamos a elegir el producto ideal y la mejor forma de producirlo.</p>
+      <ul class="list">
+        <li><span class="dot"></span><div><strong>WhatsApp</strong><br>+51 987 654 321</div></li>
+        <li><span class="dot"></span><div><strong>Email</strong><br>hola@tintaviva.pe</div></li>
+        <li><span class="dot"></span><div><strong>Horario</strong><br>Lunes a sábado · 9:00 a 18:00</div></li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <span class="eyebrow">Solicitar presupuesto</span>
+      <h2>Déjanos tus datos.</h2>
+      <form id="contactForm" class="form-grid" novalidate>
+        <div class="field">
+          <label for="name">Nombre</label>
+          <input id="name" type="text" placeholder="Tu nombre" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="tu@email.com" required>
+        </div>
+        <div class="field">
+          <label for="message">Qué necesitas</label>
+          <textarea id="message" placeholder="Cuéntanos cantidad, producto, idea y plazo." required></textarea>
+        </div>
+        <div class="cta-row">
+          <button class="btn primary" type="submit">Enviar mensaje</button>
+          <a href="cotizacion.html" class="btn">Ir a cotización</a>
+        </div>
+      </form>
+      <div class="success" id="successMessage">Gracias, recibimos tu mensaje y te responderemos en menos de 24 horas.</div>
+    </section>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <span>Tinta Viva · sublimación textil y objetos personalizados</span>
+  <span>Lima, Perú</span>
+</footer>
+
+<script>
+  const navCount = document.getElementById('navCount');
+  navCount.textContent = localStorage.getItem('tv_quote_count') || '0';
+
+  const form = document.getElementById('contactForm');
+  const success = document.getElementById('successMessage');
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+
+    if(!name || !email || !message){
+      success.textContent = 'Completa nombre, email y mensaje para continuar.';
+      success.classList.add('show');
+      return;
+    }
+
+    success.textContent = `Gracias ${name}, recibimos tu mensaje y te responderemos en menos de 24 horas.`;
+    success.classList.add('show');
+    form.reset();
+  });
+</script>
+</body>
+</html>

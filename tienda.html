@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tienda — Tinta Viva</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body{ background:var(--ink); }
+  .shop-wrap{ max-width:1200px; margin:0 auto; padding:56px 48px 100px; }
+  .shop-hero{ display:flex; justify-content:space-between; align-items:end; gap:20px; flex-wrap:wrap; margin-bottom:28px; }
+  .shop-hero h1{ font-size:clamp(30px,4vw,46px); margin-top:10px; }
+  .shop-hero p{ color:var(--steel); margin-top:12px; }
+  .filter-row{ display:flex; gap:10px; flex-wrap:wrap; margin:18px 0 32px; }
+  .chip{ background:transparent; border:1px solid rgba(246,243,236,.14); color:var(--paper); padding:9px 14px; border-radius:999px; font-size:12px; cursor:pointer; }
+  .chip.active{ background:var(--paper); color:var(--ink); border-color:var(--paper); }
+  .product-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:22px; }
+  .product-card{ background:var(--ink-2); border:1px solid rgba(246,243,236,.08); border-radius:22px; overflow:hidden; }
+  .product-thumb{ height:220px; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 30% 20%, rgba(23,195,214,.12), transparent 45%), radial-gradient(circle at 80% 80%, rgba(255,46,120,.12), transparent 45%), var(--ink); }
+  .product-body{ padding:18px 18px 20px; }
+  .product-body .tag{ font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--steel); letter-spacing:.08em; text-transform:uppercase; }
+  .product-body h3{ font-size:22px; margin:10px 0 6px; }
+  .product-body .price{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--steel); margin-bottom:14px; }
+  .product-body p{ color:var(--steel); font-size:13px; line-height:1.6; }
+  .product-actions{ display:flex; gap:10px; margin-top:18px; }
+  .product-actions .btn{ flex:1; }
+  .empty-state{ display:none; padding:30px; border:1px dashed rgba(246,243,236,.2); border-radius:18px; color:var(--steel); text-align:center; }
+  @media (max-width:860px){ .product-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } .shop-wrap{ padding:40px 24px 80px; } }
+  @media (max-width:620px){ .product-grid{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="index.html" class="wordmark">TINTA VIVA</a>
+  <div class="links">
+    <a href="index.html">Inicio</a>
+    <a href="nosotros.html">Nosotros</a>
+    <a href="tienda.html">Tienda</a>
+    <a href="contacto.html">Contacto</a>
+  </div>
+  <a href="cotizacion.html" class="quote-pill">
+    <span>Mi cotización</span><span class="count" id="navCount">0</span>
+  </a>
+</nav>
+
+<div class="shop-wrap">
+  <section class="shop-hero">
+    <div>
+      <span class="eyebrow">Tienda</span>
+      <h1>Productos personalizados para regalo, marca y equipo.</h1>
+      <p>Elige tu base, tus colores y arma tu pedido en minutos.</p>
+    </div>
+    <a href="cotizacion.html" class="btn primary">Ver mi cotización</a>
+  </section>
+
+  <div class="filter-row" id="filters">
+    <button class="chip active" data-filter="all">Todos</button>
+    <button class="chip" data-filter="tazas">Tazas</button>
+    <button class="chip" data-filter="textiles">Textiles</button>
+    <button class="chip" data-filter="accesorios">Accesorios</button>
+  </div>
+
+  <section class="product-grid" id="productGrid"></section>
+  <div class="empty-state" id="emptyState">No encontramos productos en esta categoría.</div>
+</div>
+
+<footer class="site-footer">
+  <span>Tinta Viva · sublimación textil y objetos personalizados</span>
+  <span>Lima, Perú</span>
+</footer>
+
+<script>
+  const products = [
+    { id:1, name:'Taza sublimada 11oz', category:'tazas', price:'S/ 22 – S/ 35', tag:'Cerámica', desc:'Ideal para regalos, marcas y eventos con diseño a color.', icon:'mug' },
+    { id:2, name:'Polo dry-fit', category:'textiles', price:'S/ 38 – S/ 55', tag:'Textil', desc:'Comodidad, confección premium y acabado resistente.', icon:'shirt' },
+    { id:3, name:'Gorra trucker', category:'textiles', price:'S/ 25 – S/ 32', tag:'Accesorio', desc:'Perfecta para equipos, campañas y regalos corporativos.', icon:'cap' },
+    { id:4, name:'Case MagSafe', category:'accesorios', price:'S/ 28 – S/ 40', tag:'Accesorio', desc:'Protección y estilo para celulares con diseño personalizado.', icon:'phone' },
+    { id:5, name:'Taza mágica', category:'tazas', price:'S/ 30 – S/ 42', tag:'Especial', desc:'Efecto cambia de color y un look muy premium.', icon:'mug' },
+    { id:6, name:'Polo algodón', category:'textiles', price:'S/ 32 – S/ 48', tag:'Textil', desc:'Para regalo personal o uso diario con estampado limpio.', icon:'shirt' }
+  ];
+
+  const icons = {
+    mug: `<svg width="120" height="130" viewBox="0 0 120 130"><defs><linearGradient id="shopMug" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#17C3D6"/><stop offset="55%" stop-color="#FF2E78"/><stop offset="100%" stop-color="#FFC53D"/></linearGradient></defs><rect x="18" y="24" width="66" height="82" rx="8" fill="#F6F3EC"/><path d="M84 40 h14 a12 12 0 0 1 0 40 h-14 z" fill="none" stroke="#F6F3EC" stroke-width="7"/><rect x="18" y="24" width="66" height="34" rx="8" fill="url(#shopMug)"/></svg>`,
+    shirt: `<svg width="150" height="160" viewBox="0 0 150 160"><defs><radialGradient id="shopShirt" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#17C3D6"/><stop offset="60%" stop-color="#FF2E78"/><stop offset="100%" stop-color="#FFC53D"/></radialGradient></defs><path d="M45 10 L60 22 H90 L105 10 L140 32 L122 56 L108 46 V150 H42 V46 L28 56 L10 32 Z" fill="#F6F3EC"/><circle cx="75" cy="70" r="30" fill="url(#shopShirt)"/></svg>`,
+    cap: `<svg width="130" height="90" viewBox="0 0 130 90"><defs><linearGradient id="shopCap" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#FFC53D"/><stop offset="100%" stop-color="#FF2E78"/></linearGradient></defs><path d="M10 62 Q65 8 120 62 Q65 46 10 62Z" fill="url(#shopCap)"/><path d="M118 60 q22 4 22 14 q-22 6 -30 -4 Z" fill="#F6F3EC"/><circle cx="65" cy="26" r="5" fill="#F6F3EC"/></svg>`,
+    phone: `<svg width="50" height="86" viewBox="0 0 86 150"><defs><linearGradient id="shopPhone" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF2E78"/><stop offset="100%" stop-color="#17C3D6"/></linearGradient></defs><rect x="4" y="4" width="78" height="142" rx="18" fill="#F6F3EC"/><rect x="14" y="18" width="58" height="90" rx="6" fill="url(#shopPhone)"/></svg>`,
+  };
+
+  const navCount = document.getElementById('navCount');
+  navCount.textContent = localStorage.getItem('tv_quote_count') || '0';
+
+  const grid = document.getElementById('productGrid');
+  const emptyState = document.getElementById('emptyState');
+  let currentFilter = 'all';
+
+  function renderProducts(filter='all'){
+    const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+    grid.innerHTML = '';
+    if(filtered.length === 0){
+      emptyState.style.display = 'block';
+      return;
+    }
+    emptyState.style.display = 'none';
+
+    filtered.forEach((product) => {
+      const card = document.createElement('article');
+      card.className = 'product-card';
+      card.innerHTML = `
+        <div class="product-thumb">${icons[product.icon]}</div>
+        <div class="product-body">
+          <div class="tag">${product.tag}</div>
+          <h3>${product.name}</h3>
+          <div class="price">${product.price}</div>
+          <p>${product.desc}</p>
+          <div class="product-actions">
+            <a href="producto.html" class="btn">Ver detalle</a>
+            <button class="btn primary quick-add" data-id="${product.id}">Agregar</button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    document.querySelectorAll('.quick-add').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const count = Number(localStorage.getItem('tv_quote_count') || '0') + 1;
+        localStorage.setItem('tv_quote_count', count);
+        navCount.textContent = count;
+        btn.textContent = 'Agregado';
+        btn.disabled = true;
+        setTimeout(() => {
+          btn.textContent = 'Agregar';
+          btn.disabled = false;
+        }, 1300);
+      });
+    });
+  }
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentFilter = chip.dataset.filter;
+      renderProducts(currentFilter);
+    });
+  });
+
+  renderProducts();
+</script>
+</body>
+</html>
