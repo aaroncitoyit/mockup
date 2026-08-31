@@ -112,6 +112,8 @@
 
   .cta-row{
     margin-top:34px; display:flex; gap:14px; z-index:5; position:relative;
+    flex-wrap:wrap;
+    justify-content:center;
   }
   .btn{
     font-family:'Inter',sans-serif; font-size:14px; font-weight:500;
@@ -123,6 +125,68 @@
   .btn:hover{ border-color:rgba(246,243,236,.5); transform:translateY(-1px); }
   .btn.primary{
     background:var(--paper); color:var(--ink); border:none; font-weight:600;
+  }
+  .nav-links{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  .nav-links a{ font-size:12px; color:var(--steel); letter-spacing:.02em; }
+  .nav-links a:hover{ color:var(--paper); }
+  .mini-cta{
+    margin-top:28px; display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap;
+    font-size:12px; color:var(--steel);
+  }
+  .mini-cta .pill{
+    display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border:1px solid rgba(246,243,236,.14);
+    border-radius:999px; background:rgba(246,243,236,.02);
+  }
+  .mini-cta .pill strong{ color:var(--paper); font-weight:600; }
+  .story-grid, .contact-grid{
+    max-width:1200px; margin:0 auto; padding:0 48px; display:grid; gap:28px;
+  }
+  .story-grid{ grid-template-columns:1.15fr .85fr; align-items:center; }
+  .story-panel, .contact-card, .contact-form{
+    background:rgba(246,243,236,.02); border:1px solid rgba(246,243,236,.08); border-radius:24px;
+    padding:30px;
+  }
+  .story-panel h3, .contact-card h3, .contact-form h3{
+    font-size:clamp(22px,3vw,32px); margin-bottom:14px;
+  }
+  .story-panel p, .contact-card p, .contact-form p{ color:var(--steel); line-height:1.7; }
+  .benefits{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:20px; }
+  .benefit{ padding:18px 14px; border-radius:16px; background:rgba(246,243,236,.02); border:1px solid rgba(246,243,236,.06); }
+  .benefit .num{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--yellow); margin-bottom:10px; }
+  .benefit h4{ font-size:16px; margin-bottom:6px; }
+  .benefit p{ font-size:12px; color:var(--steel); }
+  .cta-stack{ display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; }
+  .section-anchor{ background:var(--ink-2); padding:26px 48px 0; }
+  .shop-banner{
+    max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:20px;
+    padding:22px 24px; border:1px solid rgba(246,243,236,.08); border-radius:18px; background:linear-gradient(135deg, rgba(23,195,214,.08), rgba(255,46,120,.05));
+  }
+  .shop-banner h3{ font-size:22px; }
+  .shop-banner p{ color:var(--steel); font-size:13px; }
+  .contact-grid{ grid-template-columns:0.95fr 1.05fr; }
+  .contact-card ul{ margin-top:18px; list-style:none; display:grid; gap:14px; }
+  .contact-card li{ display:flex; gap:10px; align-items:flex-start; }
+  .contact-card .dot{ width:9px; height:9px; border-radius:50%; background:var(--cyan); margin-top:7px; }
+  .contact-form form{ display:grid; gap:16px; margin-top:20px; }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .field{ display:grid; gap:6px; }
+  .field label{ font-size:12px; color:var(--steel); }
+  .field input, .field textarea{
+    width:100%; background:var(--ink); border:1px solid rgba(246,243,236,.14); border-radius:12px;
+    padding:12px 14px; color:var(--paper); font-family:'Inter',sans-serif; font-size:13px;
+  }
+  .field textarea{ min-height:120px; resize:vertical; }
+  .field input:focus, .field textarea:focus{ outline:none; border-color:rgba(246,243,236,.38); }
+  .status-message{ display:none; margin-top:12px; font-size:13px; color:var(--paper); }
+  .status-message.show{ display:block; }
+  @media (max-width:860px){
+    .story-grid, .contact-grid{ grid-template-columns:1fr; }
+    .benefits{ grid-template-columns:1fr; }
+    .shop-banner{ flex-direction:column; align-items:flex-start; }
+  }
+  @media (max-width:620px){
+    .nav-links{ display:none; }
+    .form-row{ grid-template-columns:1fr; }
   }
 
   /* floating products */
@@ -410,6 +474,12 @@
 
   <nav>
     <div class="tag">TIENDA <span>·</span> SUBLIMACIÓN</div>
+    <div class="nav-links">
+      <a href="#hero">Inicio</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#tienda">Tienda</a>
+      <a href="#contacto">Contacto</a>
+    </div>
     <a href="cotizacion.html" class="quote-pill" style="font-family:'Inter',sans-serif; text-transform:none; letter-spacing:normal;">
       <span>Mi cotización</span><span class="count" id="navCount">0</span>
     </a>
@@ -419,8 +489,13 @@
     <h1 class="brand">TINTA VIVA</h1>
     <p class="tagline">Sublimación textil y objetos personalizados <b>que no se despega, no se destiñe.</b></p>
     <div class="cta-row">
-      <a href="#catalogPin" class="btn primary">Ver catálogo</a>
+      <a href="#tienda" class="btn primary">Ver catálogo</a>
       <a href="cotizacion.html" class="btn">Cotizar diseño</a>
+    </div>
+    <div class="mini-cta">
+      <span class="pill"><strong>24h</strong> respuesta</span>
+      <span class="pill"><strong>+1.200</strong> pedidos</span>
+      <span class="pill"><strong>Envio</strong> en Lima</span>
     </div>
   </div>
 
@@ -508,8 +583,41 @@
   </div>
 </section>
 
+<section class="story-block reveal" id="nosotros" style="background:var(--ink); padding:110px 0;">
+  <div class="story-grid">
+    <div class="story-panel">
+      <span class="eyebrow">Nosotros</span>
+      <h3>Diseños que se usan, se regalan y se recuerdan.</h3>
+      <p>En Tinta Viva ayudamos a marcas, equipos y personas a transformar ideas en productos tangibles: polos, tazas, case, gorras y más. Nuestro enfoque combina diseño limpio, material premium y atención cercana para que cada pedido quede listo para usar y vender.</p>
+      <div class="cta-stack">
+        <a href="#tienda" class="btn primary">Explorar tienda</a>
+        <a href="#contacto" class="btn">Hablemos</a>
+      </div>
+    </div>
+    <div class="story-panel">
+      <div class="benefits">
+        <div class="benefit">
+          <div class="num">01</div>
+          <h4>Diseño claro</h4>
+          <p>Visuales pensados para que tu producto se vea premium desde el primer clic.</p>
+        </div>
+        <div class="benefit">
+          <div class="num">02</div>
+          <h4>Calidad</h4>
+          <p>Materiales con acabado profesional, resistencia y colors consistentes.</p>
+        </div>
+        <div class="benefit">
+          <div class="num">03</div>
+          <h4>Atención real</h4>
+          <p>Respuesta rápida para confirmar presupuesto, revisión y entrega final.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- PRODUCTOS DESTACADOS -->
-<section class="featured-products">
+<section class="featured-products" id="tienda">
   <div class="sec-head reveal">
     <div class="sec-head-row">
       <div>
@@ -570,12 +678,62 @@
   <div class="testimonial-grid" id="testimonialGrid"></div>
 </section>
 
+<div class="section-anchor">
+  <div class="shop-banner reveal">
+    <div>
+      <span class="eyebrow">Tienda</span>
+      <h3>¿Listo para pedir?</h3>
+      <p>Arma tu pedido y te respondemos con presupuesto, tiempos y detalle de producción.</p>
+    </div>
+    <div class="cta-stack" style="margin-top:0;">
+      <a href="cotizacion.html" class="btn primary">Ir a mi cotización</a>
+      <a href="#contacto" class="btn">Solicitar asesoría</a>
+    </div>
+  </div>
+</div>
+
+<section class="contact-panel reveal" id="contacto" style="padding:110px 0 90px; background:var(--ink-2);">
+  <div class="contact-grid">
+    <div class="contact-card">
+      <span class="eyebrow">Contacto</span>
+      <h3>Hablemos de tu próximo pedido.</h3>
+      <p>Ya sea para un regalo, un evento o una colección de marca, te ayudamos a definir el producto ideal y el presupuesto final.</p>
+      <ul>
+        <li><span class="dot"></span><div><strong>WhatsApp</strong><br>+51 987 654 321</div></li>
+        <li><span class="dot"></span><div><strong>Email</strong><br>hola@tintaviva.pe</div></li>
+        <li><span class="dot"></span><div><strong>Horarios</strong><br>Lunes a sábado · 9:00 a 18:00</div></li>
+      </ul>
+    </div>
+    <div class="contact-form">
+      <h3>Solicitar presupuesto</h3>
+      <form id="contactForm">
+        <div class="form-row">
+          <div class="field">
+            <label>Nombre</label>
+            <input type="text" name="name" placeholder="Tu nombre" required>
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="tu@email.com" required>
+          </div>
+        </div>
+        <div class="field">
+          <label>Qué necesitas</label>
+          <textarea name="message" placeholder="Cuéntanos la idea, cantidad, producto y plazo." required></textarea>
+        </div>
+        <button type="submit" class="btn primary">Enviar mensaje</button>
+      </form>
+      <div id="contactStatus" class="status-message">Gracias, recibimos tu mensaje y te contactaremos en menos de 24 horas.</div>
+    </div>
+  </div>
+</section>
+
 <!-- CTA FINAL -->
 <section class="final-cta reveal">
   <h2>¿Listo para cotizar tu diseño?</h2>
   <p>Sin compromiso — armas tu pedido y te confirmamos precio antes de pagar nada.</p>
   <div class="cta-row" style="justify-content:center;">
-    <a href="#catalogPin" class="btn primary">Ver catálogo</a>
+    <a href="#tienda" class="btn primary">Ver catálogo</a>
     <a href="cotizacion.html" class="btn">Ir a mi cotización</a>
   </div>
 </section>
@@ -723,6 +881,27 @@
 
   const navCount = document.getElementById('navCount');
   if(navCount) navCount.textContent = localStorage.getItem('tv_quote_count') || '0';
+
+  const contactForm = document.getElementById('contactForm');
+  const contactStatus = document.getElementById('contactStatus');
+  if(contactForm && contactStatus){
+    contactForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const name = contactForm.querySelector('[name="name"]').value.trim();
+      const email = contactForm.querySelector('[name="email"]').value.trim();
+      const message = contactForm.querySelector('[name="message"]').value.trim();
+
+      if(!name || !email || !message){
+        contactStatus.textContent = 'Completa nombre, email y mensaje para continuar.';
+        contactStatus.classList.add('show');
+        return;
+      }
+
+      contactStatus.textContent = `Gracias ${name}, recibimos tu mensaje y te contactaremos en menos de 24 horas.`;
+      contactStatus.classList.add('show');
+      contactForm.reset();
+    });
+  }
 
   /* ---- productos destacados ---- */
   const featuredProducts = [
